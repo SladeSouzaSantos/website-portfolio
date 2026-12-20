@@ -1,3 +1,8 @@
 node_modules
 **/gsap.*
 /dist
+/nginx.conf
+/dist
+/.releases/
+/.dist-next-*
+/.nginx-next-*
