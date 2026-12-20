@@ -1,24 +1,14 @@
 # Website Portfolio 🚀
 
-![Deploy Status](https://github.com/SladeSouzaSantos/website-portfolio/actions/workflows/deploy.yml/badge.svg)
+![CI / Release Status](https://github.com/SladeSouzaSantos/website-portfolio/actions/workflows/deploy.yml/badge.svg)
 
-Este é o meu portfólio profissional, focado em alta disponibilidade e automação.
+Portfólio profissional clássico, separado do portfólio novo em gbc.phasscode.com.
 
----
+## Engenharia e infraestrutura
 
-## 🛠️ Engenharia de Software e Infraestrutura
+- CI: lint HTML/CSS/JS e smoke HTTP da imagem AMD64.
+- Release: imagens GHCR multi-arquitetura (AMD64/ARM64), tags `dev`, `prod` e SHA, e digest imutável.
+- Deploy: aplicação supervisionada no MiniMac, Nginx central e diretórios em `/opt/projects/`, sem Docker Swarm nem deploy remoto automático.
+- DEV: `dev.phasscode.com` (`dev`); PROD: `phasscode.com` e `www.phasscode.com` (`master`).
 
-Este projeto utiliza um pipeline moderno de DevOps baseado nos princípios de **Fail-Fast** e **Continuous Deployment**.
-
-### ⚙️ Pipeline de CI/CD (GitHub Actions)
-O fluxo de trabalho é dividido em três etapas críticas:
-
-1. **Linting (Qualidade do Código):** Utilizamos o `Super-Linter` para validar a sintaxe de HTML, CSS e JS. Se houver erros, o deploy é interrompido.
-2. **Automated Deployment:** O GitHub se conecta ao meu servidor via **Tailscale (Mesh VPN)**, garantindo um deploy seguro e criptografado.
-3. **Health Check:** O pipeline valida se o serviço está respondendo com `HTTP 200 OK` logo após a subida dos containers.
-
-### 🐳 Orquestração e Rede
-Utilizo **Docker Swarm** no meu Raspberry Pi para gerenciar o ciclo de vida dos containers:
-* **Ambiente de Produção:** Porta `8081` (Branch `master`).
-* **Ambiente de Desenvolvimento:** Porta `8082` (Branch `dev`).
-* **Segurança:** **Cloudflared Tunnel** para exposição do domínio e **Rede Overlay** para isolamento interno dos containers.
+Consulte o [runbook de implantação do MiniMac](deploy/README.md). O deploy do Raspberry Pi e suas stacks ficam como configuração histórica.
