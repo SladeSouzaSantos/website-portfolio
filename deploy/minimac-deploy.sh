@@ -87,7 +87,29 @@ if [[ ! -e nginx.conf ]]; then
 fi
 "${proxy[@]}" nginx -t
 "${proxy[@]}" nginx -s reload
-actual=$(curl --noproxy '*' -fsS --max-time 20 --retry 3 -H "Host: $host" http://127.0.0.1/ | sha256sum | cut -d' ' -f1)
-[[ "$actual" == "$expected" ]] || fail "Shared proxy did not serve the expected release."
+# Reload is asynchronous: old workers may briefly serve the previous/default vhost.
+# Retry both transient transport errors and successful responses with the wrong body.
+# Do not promote the release until the exact new index passes the HTTP assertion.
+ready=0
+last_result='no successful response'
+for attempt in {1..30}; do
+  if actual=$(curl --noproxy '*' -fsS --connect-timeout 2 --max-time 3 \
+    --http1.1 -H 'Connection: close' -H 'Accept-Encoding: identity' \
+    -H "Host: $host" http://127.0.0.1/ | sha256sum | cut -d' ' -f1); then
+    if [[ "$actual" == "$expected" ]]; then
+      ready=1
+      echo "Shared proxy served expected release (attempt $attempt)."
+      break
+    fi
+    last_result="body SHA256 $actual"
+  else
+    last_result='HTTP request failed'
+  fi
+  if (( attempt < 30 )); then sleep 1; fi
+done
+if (( ready != 1 )); then
+  echo "Expected index SHA256: $expected; last probe: $last_result" >&2
+  fail "Shared proxy did not serve the expected release within the readiness window."
+fi
 echo "Verified local release: $host $revision"
 echo "Cloudflare publication and public smoke are separate operator steps."
